@@ -34,7 +34,7 @@ Por eso, esta versión no satisface aún el flujo completo descrito arriba y no 
 
 ## Desarrollo y pruebas del prototipo actual
 
-En Windows, el prototipo se inicia haciendo doble clic en `start_windows.bat`. El primer arranque prepara automáticamente una instalación aislada de Python, dependencias y el motor TripoSR en `%LOCALAPPDATA%\\Compost`, y descarga los pesos del modelo. No modifica el Python instalado en el equipo. El arranque usa CPU y requiere conexión a Internet para esa preparación inicial. Esta ruta todavía es experimental y falta probarla en la Víbora V2. La guía de [engine/README.md](engine/README.md) queda solo para desarrollo.
+En Windows, el prototipo se inicia haciendo doble clic en `start_windows.bat`. El primer arranque prepara automáticamente una instalación aislada de Python, dependencias y el motor TripoSR en `%LOCALAPPDATA%\Compost`, y descarga los pesos del modelo. No modifica el Python instalado en el equipo. El arranque usa CPU y requiere conexión a Internet para esa preparación inicial. Esta ruta todavía es experimental y falta probarla en la Víbora V2. La guía de [engine/README.md](engine/README.md) queda solo para desarrollo.
 
 Pruebas del servidor:
 
