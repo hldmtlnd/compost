@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "Continue"
+if ($PSVersionTable.PSEdition -eq "Desktop") { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 }
 
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $InstallRoot = Join-Path $env:LOCALAPPDATA "Compost"
