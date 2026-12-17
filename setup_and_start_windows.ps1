@@ -20,7 +20,8 @@ New-Item -ItemType Directory -Force -Path $InstallRoot, $ToolsRoot, $EngineRoot,
 $env:UV_CACHE_DIR = Join-Path $CacheRoot "uv"
 $env:HF_HOME = Join-Path $CacheRoot "huggingface"
 $env:HUGGINGFACE_HUB_CACHE = Join-Path $env:HF_HOME "hub"
-New-Item -ItemType Directory -Force -Path $env:UV_CACHE_DIR, $env:HF_HOME | Out-Null
+$env:U2NET_HOME = Join-Path $CacheRoot "u2net"
+New-Item -ItemType Directory -Force -Path $env:UV_CACHE_DIR, $env:HF_HOME, $env:U2NET_HOME | Out-Null
 
 function Invoke-Uv {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
@@ -99,7 +100,16 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "No se pudieron descargar los pesos del modelo. Revisa la conexión y vuelve a abrir Compost."
         }
+        & $Python -c "import rembg; rembg.new_session()"
+        if ($LASTEXITCODE -ne 0) {
+            throw "No se pudieron preparar los pesos locales de eliminación de fondo."
+        }
         Set-Content -LiteralPath $SetupMarker -Value $RuntimeStamp -Encoding ASCII
+    }
+
+    if ($env:COMPOST_SETUP_ONLY -eq "1") {
+        Write-Host "Preparación automática validada. Se omite el inicio del servidor."
+        exit 0
     }
 
     $env:COMPOST_TRIPOSR_HOME = $TriposrHome
