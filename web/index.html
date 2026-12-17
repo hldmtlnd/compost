@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111615">
+  <title>Compost — Estudio 3D local</title>
+  <link rel="stylesheet" href="/web/style.css">
+  <script src="/web/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Compost, inicio">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-name">compost<span class="brand-dot">.</span></span>
+      <span class="brand-tag">ESTUDIO LOCAL</span>
+    </a>
+    <div class="topbar-right">
+      <span class="local-indicator"><span class="indicator-dot"></span> SOLO EN ESTE EQUIPO</span>
+      <button id="loadModelButton" class="button button-quiet" type="button">Abrir modelo GLB</button>
+      <input id="modelInput" type="file" accept=".glb,model/gltf-binary" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="side-panel left-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">PROYECTO NUEVO</p>
+          <h1>De foto a forma</h1>
+        </div>
+        <span class="version-pill">0.1.0</span>
+      </div>
+
+      <section class="panel-section">
+        <div class="section-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2>Fotografías</h2>
+            <p>Hasta cuatro vistas del mismo sujeto</p>
+          </div>
+        </div>
+        <label id="photoDrop" class="dropzone" for="photosInput">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="dropzone-title">Arrastra fotos aquí</span>
+          <span class="dropzone-copy">o haz clic para elegir archivos</span>
+          <span class="file-types">PNG · JPG · WEBP · hasta 15 MB c/u</span>
+        </label>
+        <input id="photosInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <div id="photoList" class="photo-list" aria-live="polite"></div>
+        <p id="multiViewNote" class="notice">
+          En esta versión, TripoSR generará desde la primera foto. Las otras quedan guardadas como referencia.
+        </p>
+      </section>
+
+      <section class="panel-section generation-section">
+        <div class="section-heading">
+          <span class="step-number">02</span>
+          <div>
+            <h2>Reconstrucción</h2>
+            <p>Forma y color por vértice</p>
+          </div>
+        </div>
+        <div class="engine-card">
+          <span id="engineLed" class="engine-led"></span>
+          <div class="engine-copy">
+            <strong id="engineName">Comprobando motor local…</strong>
+            <span id="engineMessage">Las fotos no salen de este equipo.</span>
+          </div>
+          <span class="engine-local-tag">LOCAL</span>
+        </div>
+        <button id="generateButton" class="button button-primary" type="button" disabled>
+          <span class="button-icon" aria-hidden="true">✦</span>
+          <span id="generateLabel">Generar modelo 3D</span>
+        </button>
+        <div id="progressBox" class="progress-box" hidden>
+          <div class="progress-head">
+            <span id="progressLabel">Procesando en este equipo</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </div>
+          <div class="progress-track"><span></span></div>
+          <p>El modo CPU puede tardar. No cierres esta ventana.</p>
+        </div>
+      </section>
+
+      <section class="panel-section parts-section">
+        <div class="section-heading">
+          <span class="step-number">03</span>
+          <div>
+            <h2>Piezas del modelo</h2>
+            <p>Oculta componentes que ya estén separados</p>
+          </div>
+        </div>
+        <div id="partsList" class="parts-list">
+          <p class="empty-parts">Carga un GLB para ver sus piezas.</p>
+        </div>
+        <p class="micro-copy">La separación automática de prendas y objetos aún no está implementada.</p>
+      </section>
+
+      <section class="panel-section pose-section">
+        <div class="section-heading">
+          <span class="step-number">04</span>
+          <div>
+            <h2>Cambiar pose</h2>
+            <p>Requiere un personaje con esqueleto</p>
+          </div>
+        </div>
+        <button class="button button-disabled" type="button" disabled>Rigging pendiente</button>
+      </section>
+
+      <div class="panel-footer">
+        <span class="privacy-lock" aria-hidden="true">◆</span>
+        <span>Archivos locales · sin nube</span>
+      </div>
+    </aside>
+
+    <section class="viewer-column" aria-label="Visor 3D">
+      <div class="viewer-toolbar">
+        <div class="viewer-title">
+          <span class="viewer-live-dot"></span>
+          <span id="modelTitle">Sin modelo cargado</span>
+        </div>
+        <div class="viewer-actions">
+          <button id="wireframeButton" class="icon-button" type="button" title="Alternar malla" aria-label="Alternar vista de alambre">▦</button>
+          <button id="resetViewButton" class="icon-button" type="button" title="Centrar vista" aria-label="Centrar vista">⌖</button>
+          <button id="downloadButton" class="button button-small" type="button" disabled>Descargar GLB</button>
+        </div>
+      </div>
+      <div id="viewport" class="viewport">
+        <canvas id="renderCanvas" aria-label="Modelo 3D interactivo"></canvas>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-orbit" aria-hidden="true">
+            <span class="orbit-ring ring-one"></span>
+            <span class="orbit-ring ring-two"></span>
+            <span class="orbit-core"></span>
+          </div>
+          <h2>El modelo aparecerá aquí</h2>
+          <p>Genera uno desde una foto o abre un archivo GLB con color por vértice.</p>
+          <span class="gesture-hint">ARRASTRA PARA GIRAR <i>·</i> RUEDA PARA ACERCAR</span>
+        </div>
+        <div id="dragOverlay" class="drag-overlay" hidden>Suelta un archivo GLB para abrirlo</div>
+        <div id="viewerError" class="viewer-error" hidden></div>
+      </div>
+      <div class="viewer-statusbar">
+        <span id="meshStatus">Esperando un modelo</span>
+        <span class="status-separator"></span>
+        <span>GLB estático · colores por vértice</span>
+        <span class="status-spacer"></span>
+        <span id="cameraStatus">Órbita libre</span>
+      </div>
+    </section>
+
+    <aside class="side-panel inspector-panel">
+      <div class="inspector-header">
+        <p class="eyebrow">INSPECTOR</p>
+        <h2>Detalles</h2>
+      </div>
+
+      <section class="inspector-section">
+        <h3>Reconstrucción</h3>
+        <div class="detail-row"><span>Motor</span><strong>TripoSR local</strong></div>
+        <div class="detail-row"><span>Modo de entrada</span><strong>Una imagen</strong></div>
+        <div class="detail-row"><span>Color</span><strong>Por vértice</strong></div>
+      </section>
+
+      <section class="inspector-section">
+        <h3>Malla cargada</h3>
+        <div class="stat-grid">
+          <div class="stat-card"><strong id="statParts">—</strong><span>piezas</span></div>
+          <div class="stat-card"><strong id="statTriangles">—</strong><span>triángulos</span></div>
+        </div>
+        <div class="detail-row"><span>Formato</span><strong id="statFormat">—</strong></div>
+      </section>
+
+      <section class="inspector-section note-section">
+        <span class="note-mark">i</span>
+        <p>Una foto no revela las caras ocultas. El motor las estima. Otras vistas aún no se combinan en esta versión.</p>
+      </section>
+
+      <div class="inspector-footer">
+        <span class="system-dot"></span>
+        <span id="systemStatus">Servidor local activo</span>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

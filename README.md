@@ -1,83 +1,65 @@
-# Editor 3D local desde fotografías
+# Compost — editor 3D local desde fotografías
 
-## Propósito
+Compost es un prototipo de escritorio local para reconstruir y revisar modelos 3D desde fotografías. La prioridad es conservar la forma visible y los colores. La primera versión usa colores por vértice y deja el horneado de texturas detalladas como una mejora futura.
 
-Crear una aplicación de escritorio que convierta una o varias fotografías en un modelo 3D editable y permita inspeccionarlo, modificarlo y exportarlo sin enviar las imágenes a un servicio en la nube.
+El nombre comercial del proyecto sigue pendiente. compost es el nombre del repositorio.
 
-El nombre del producto sigue pendiente. El repositorio actual se llama `compost`.
+## Prototipo 0.1.0
 
-## Prioridades del resultado
+La aplicación actual incluye:
 
-1. Fidelidad de la silueta, las proporciones y los detalles visibles en las fotografías.
-2. Conservación de colores parecidos a los originales.
-3. Texturas de alta resolución y materiales PBR, como mejoras opcionales.
+- Servidor local para Windows, iniciado con start_windows.bat.
+- Selección de hasta cuatro fotos. Se guardan en este equipo dentro de data.
+- Integración opcional con TripoSR para generar un GLB coloreado desde la primera foto.
+- Visor WebGL para archivos GLB estáticos con geometría triangular y color por vértice.
+- Órbita con el mouse, zoom con la rueda, vista de malla y descarga del GLB.
+- Controles para ocultar primitivas que ya estén separadas dentro del GLB.
 
-La primera versión debe favorecer colores por vértice y una malla utilizable. El horneado de texturas complejas no es un requisito inicial.
+El motor TripoSR se instala aparte. Las fotos adicionales se conservan como referencias, pero esta integración aún no las fusiona en una reconstrucción multivista.
 
-## Flujo principal
+## Funciones pendientes
 
-1. Importar una o varias fotos del mismo objeto o personaje.
-2. Revisar y preparar las imágenes, con recorte y eliminación opcional del fondo.
-3. Generar una malla 3D coloreada en el equipo del usuario.
-4. Revisar el resultado en un visor 3D con rotación, zoom, iluminación y modos de visualización.
-5. Editar las partes reconocidas y exportar el modelo.
+- Reconstrucción multivista que combine los ángulos de entrada.
+- Segmentación automática de una malla en ropa, cuerpo, accesorios y objetos.
+- Reconstrucción de zonas ocultas después de retirar una pieza.
+- Rigging y cambio de pose.
+- Guardado de las modificaciones realizadas dentro del GLB.
+- Renderizado de mapas de textura y materiales PBR.
+- Compatibilidad completa con escenas GLB que usen animación o transformaciones complejas de nodos.
 
-Una imagen debe permitir una reconstrucción rápida, cuyas zonas no visibles serán estimadas. El modo de varias vistas debe combinar las fotos del mismo sujeto dentro de una sola reconstrucción. Procesar cada foto por separado y entregar modelos independientes no cuenta como reconstrucción multivista.
+Una sola foto no muestra las caras ocultas. El motor las estima. La aplicación debe presentar esas zonas como inferidas y permitir revisarlas.
 
-## Edición prevista
+## Iniciar
 
-- Seleccionar, ocultar, restaurar o retirar componentes separados, como una chaqueta u objeto sostenido en la mano.
-- Reconstruir las zonas que quedan expuestas usando otras vistas cuando estén disponibles.
-- Permitir cambiar la pose de personajes mediante un esqueleto editable cuando el modelo tenga una estructura compatible.
-- Mantener una edición reversible con deshacer y rehacer.
-- Distinguir entre geometría observada y detalles generados en zonas ocultas. Lo que no aparece en ninguna fotografía será una estimación y deberá revisarse.
+Se necesita Python 3.10 o superior para el servidor local. La interfaz no requiere Node ni librerías web externas.
 
-La separación de prendas, cuerpo, accesorios y objetos depende de que el sistema pueda identificarlos y generar una malla por componente. No se debe asumir que todo modelo producido desde una imagen ya viene dividido correctamente.
+En Windows, ejecuta start_windows.bat. Se abrirá http://127.0.0.1:8765. Para cerrar la aplicación, cierra la ventana del servidor.
 
-## Privacidad y funcionamiento local
+Para iniciar manualmente:
 
-- El procesamiento de imágenes y la generación deben ejecutarse localmente.
-- Los pesos de los modelos se pueden descargar durante la instalación inicial. Una vez disponibles, la generación debe poder funcionar sin conexión.
-- La interfaz debe informar el uso estimado de memoria y ofrecer opciones de menor consumo cuando el equipo no pueda usar el modo de mayor calidad.
-- Las fotos originales deben conservarse separadas del modelo generado y poder eliminarse desde el proyecto.
-- La Víbora V2 con gráficos integrados y 4 GB de UMA será el primer objetivo de prueba. El programa debe permitir evaluar generación por CPU y aceleración compatible con la APU antes de exigir aumentar la UMA.
-- Python 3.15 es el entorno disponible para desarrollo. Las dependencias de cada motor se deben validar en un entorno aislado y no deben modificar la instalación global de Python.
+    python server.py
 
-Aumentar la UMA reserva una parte mayor de la RAM del sistema para los gráficos. No crea memoria física adicional. El cambio se evaluará solo después de medir el consumo y confirmar la memoria total y el modelo exacto de la APU.
+Para comprobar el servidor y el lector de formularios:
 
-## Intercambio con otras herramientas
+    python -m unittest discover -s tests -v
 
-El primer formato objetivo será GLB, que conserva malla, materiales y colores en un solo archivo. Se evaluará la importación en Unity antes de declarar compatibilidad completa. La optimización de topología, rigging y formatos adicionales se incorporarán por etapas.
+Para revisar la sintaxis de la interfaz:
 
-## Plan de desarrollo
+    node --check web/app.js
+    node tests/test_glb_parser.js
 
-### Etapa 1 — Generación y visor
+## Activar la generación
 
-- Importar una imagen.
-- Comparar motores locales según fidelidad geométrica, color y uso de memoria.
-- Mostrar el modelo en un visor interactivo.
-- Exportar el resultado como GLB.
-- Probar color por vértice y modo CPU en la Víbora V2.
+Sigue las instrucciones de [engine/README.md](engine/README.md) para instalar TripoSR en un entorno virtual independiente. Configura COMPOST_TRIPOSR_HOME con la carpeta del motor y COMPOST_TRIPOSR_PYTHON con el ejecutable Python de ese entorno. La aplicación y el motor pueden usar instalaciones de Python distintas.
 
-### Etapa 2 — Varias vistas y control del resultado
+La primera ejecución de TripoSR puede descargar sus pesos. Las generaciones posteriores se ejecutan localmente. El servidor de Compost escucha solo en 127.0.0.1.
 
-- Importar varias fotografías del mismo sujeto.
-- Evaluar un motor de reconstrucción multivista que las combine.
-- Comparar el resultado con la reconstrucción de una sola imagen.
-- Añadir controles de calidad, escala y densidad de malla.
+## Primer equipo de prueba
 
-### Etapa 3 — Edición por componentes
+El objetivo inicial es la Víbora V2 con gráficos integrados y 4 GB de UMA. TripoSR puede usar color por vértice sin hornear una textura y su código permite usar CPU cuando PyTorch no detecta CUDA/ROCm. La configuración habitual de GPU ronda los 6 GB de VRAM, por lo que el rendimiento acelerado en la Víbora no está garantizado.
 
-- Separar partes reconocibles.
-- Ocultar o retirar objetos y prendas como componentes editables.
-- Reconstruir y revisar las superficies expuestas.
+No se debe aumentar la UMA antes de probar. Esa reserva usa RAM del sistema y no agrega memoria física. Si la APU aparece como dispositivo compatible, se evaluará aceleración con el backend disponible. Python 3.15 es el entorno de desarrollo existente, y las dependencias compiladas del motor deben probarse de forma aislada.
 
-### Etapa 4 — Pose y preparación para Unity
+## Privacidad
 
-- Añadir esqueleto y controles de pose para personajes compatibles.
-- Probar materiales, rigging y exportación dentro de Unity.
-- Evaluar una versión de baja poligonización para tiempo real.
-
-## Límite de reconstrucción
-
-Una fotografía no contiene información de todas las caras del objeto ni de las zonas cubiertas. El modelo completa esos vacíos mediante inferencia. Las vistas adicionales reducen las conjeturas, pero no garantizan una copia exacta de lo que nunca se fotografió.
+Las fotos y los modelos se guardan localmente en data, carpeta excluida del control de versiones. Compost no envía imágenes a servicios en línea. Solo la instalación inicial del motor puede necesitar conexión para descargar dependencias y pesos.
