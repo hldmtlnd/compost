@@ -14,7 +14,8 @@ $UvExe = Join-Path $ToolsRoot "uv.exe"
 $CacheRoot = Join-Path $InstallRoot "cache"
 $SetupMarker = Join-Path $InstallRoot "setup-v0.1.0.ok"
 $TriposrCommit = "107cefdc244c39106fa830359024f6a2f1c78871"
-$RuntimeStamp = "compost-runtime-0.1.0-triposr-$TriposrCommit"
+$PythonVersion = "3.11"
+$RuntimeStamp = "compost-runtime-0.1.0-python-$PythonVersion-triposr-$TriposrCommit"
 
 New-Item -ItemType Directory -Force -Path $InstallRoot, $ToolsRoot, $EngineRoot, $CacheRoot | Out-Null
 $env:UV_CACHE_DIR = Join-Path $CacheRoot "uv"
@@ -53,10 +54,15 @@ try {
         Remove-Item $UvExtract -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    if (-not (Test-Path $Python)) {
+    $InstalledPythonVersion = ""
+    if (Test-Path $Python) {
+        $InstalledPythonVersion = (& $Python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')").Trim()
+    }
+    if ($InstalledPythonVersion -ne $PythonVersion) {
         Write-Host "Instalando un Python aislado para Compost..."
-        Invoke-Uv -Arguments @("python", "install", "3.12")
-        Invoke-Uv -Arguments @("venv", "--python", "3.12", $VenvRoot)
+        Remove-Item $VenvRoot -Recurse -Force -ErrorAction SilentlyContinue
+        Invoke-Uv -Arguments @("python", "install", $PythonVersion)
+        Invoke-Uv -Arguments @("venv", "--python", $PythonVersion, $VenvRoot)
     }
 
     if (-not (Test-Path (Join-Path $TriposrHome "run.py"))) {
