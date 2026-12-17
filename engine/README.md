@@ -1,40 +1,27 @@
-# Motor local TripoSR
+# TripoSR — configuración de desarrollo del prototipo
 
-Compost separa la interfaz local del motor de inteligencia artificial. El visor y la importación de GLB funcionan sin instalar TripoSR. La generación se habilita cuando se configura una copia local del motor.
+> Este documento es para desarrollo y pruebas internas del prototipo 0.1.0. No es una guía de instalación para la persona usuaria final. La aplicación terminada debe preparar automáticamente su motor y sus pesos. Tomás no debería tener que seguir estos pasos para usar Compost.
 
-## Instalar el motor
+## Alcance
 
-1. Clona el repositorio oficial de TripoSR desde https://github.com/VAST-AI-Research/TripoSR.
-2. Crea un entorno virtual dentro de esa carpeta para mantener sus dependencias aisladas.
-3. Instala PyTorch para el dispositivo que usarás. Para CPU, sigue las instrucciones oficiales de PyTorch y elige la instalación CPU. Para aceleración AMD, primero confirma que la APU y el sistema operativo aparecen en la matriz oficial de ROCm.
-4. Instala las dependencias del archivo requirements.txt del repositorio TripoSR.
-5. Ejecuta start_windows.bat en la carpeta Compost.
+La integración experimental actual invoca el `run.py` de TripoSR desde el servidor local. El prototipo solo entrega la primera foto al motor. Las fotos restantes se guardan como referencia y no se fusionan.
 
-La primera generación puede descargar los pesos del modelo. Después de completar esa descarga, TripoSR puede trabajar localmente.
+TripoSR reconstruye un objeto desde una sola imagen. Esta prueba no resuelve por sí sola la segmentación semántica de ropa y accesorios, la reconstrucción de las zonas tapadas, el rigging, los cambios de pose ni el guardado de ediciones hechas en Compost.
 
-Python 3.15 está disponible para desarrollar Compost. La compatibilidad de PyTorch no garantiza por sí sola que todas las dependencias compiladas de TripoSR funcionen con esa versión. Si una dependencia falla, instala un Python compatible en paralelo y úsalo únicamente para el entorno virtual de TripoSR. No es necesario reemplazar ni modificar el Python global del equipo.
+## Preparación manual del prototipo
 
-## Configurar las rutas
+Estos pasos sirven solo para reproducir la integración mientras se desarrolla:
 
-Antes de abrir Compost, configura estas variables en una ventana de comandos. Cambia las rutas por las de tu instalación.
+1. Clonar el repositorio oficial de TripoSR desde https://github.com/VAST-AI-Research/TripoSR.
+2. Crear un entorno Python aislado compatible con sus dependencias.
+3. Instalar PyTorch de acuerdo con el dispositivo disponible. La ejecución en CPU es posible, aunque puede ser lenta. La aceleración depende de que la GPU/APU y las bibliotecas instaladas sean compatibles.
+4. Instalar las dependencias indicadas por el repositorio de TripoSR.
+5. Configurar `COMPOST_TRIPOSR_HOME` y, si corresponde, `COMPOST_TRIPOSR_PYTHON` antes de ejecutar `start_windows.bat`.
 
-    set "COMPOST_TRIPOSR_HOME=C:\ruta\TripoSR"
-    set "COMPOST_TRIPOSR_PYTHON=C:\ruta\TripoSR\.venv\Scripts\python.exe"
-    set "COMPOST_CHUNK_SIZE=2048"
-    start_windows.bat
+La primera generación puede descargar los pesos del modelo. No cambies la UMA del equipo solo para habilitar Compost. La capacidad real se debe medir en la Víbora V2 con la configuración actual.
 
-El tamaño de bloque reduce el uso máximo de memoria a cambio de más tiempo de procesamiento. Puedes cambiarlo entre 256 y 8192. Para la Víbora V2 conviene comenzar en 2048 y medir antes de subir la UMA.
+## Requisitos para retirar esta integración manual
 
-## Alcance de la integración
+Antes de que Compost se considere lista para uso final, el instalador deberá administrar automáticamente el entorno y mostrar progreso y errores recuperables. La interfaz no debe pedir a la persona usuaria que clone TripoSR, instale Python, edite variables del sistema o localice archivos del motor.
 
-- Compost manda la primera fotografía a TripoSR.
-- Las demás fotografías quedan guardadas en la carpeta local del proyecto como referencias.
-- TripoSR crea una reconstrucción individual por imagen. Esta integración no combina varios ángulos.
-- La salida se solicita como GLB con colores por vértice. No se solicita horneado de textura.
-- Si la APU no aparece como dispositivo compatible, TripoSR usa CPU cuando PyTorch no detecta un dispositivo CUDA/ROCm disponible.
-- El visor permite ocultar primitivas GLB separadas. No divide automáticamente una malla fusionada en ropa, cuerpo y accesorios.
-- La edición de pose requiere rigging y no está implementada en esta entrega.
-
-## Datos locales
-
-Las fotos y los modelos se guardan dentro de la carpeta data, que está excluida del control de versiones. El servidor escucha solo en 127.0.0.1 y no transmite archivos a servicios remotos.
+El motor definitivo se decidirá después de validar instalación, licencia, compatibilidad con Windows, uso de memoria, soporte de varias vistas y calidad de la malla en el equipo objetivo. TripoSR puede mantenerse como respaldo de una sola imagen, pero no se debe describir como reconstrucción multivista.
