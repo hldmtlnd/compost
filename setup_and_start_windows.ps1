@@ -87,7 +87,7 @@ try {
         $Requirements = @(Get-Content -LiteralPath (Join-Path $TriposrHome "requirements.txt") | Where-Object {
             $_.Trim() -and $_ -notmatch "torchmcubes" -and $_ -notmatch "^gradio" -and $_ -notmatch "^xatlas" -and $_ -notmatch "^rembg(?:$|\[)" -and $_ -notmatch "^huggingface-hub"
         })
-        $Requirements += @("numpy==1.26.4", "PyMCubes==0.1.6", "xatlas==0.0.11", "huggingface-hub==0.25.2", "rembg[cpu]")
+        $Requirements += @("numpy==1.26.4", "PyMCubes==0.1.6", "xatlas==0.0.11", "huggingface-hub==0.17.3", "rembg[cpu]")
         Set-Content -LiteralPath $RequirementsPath -Value $Requirements -Encoding ASCII
         Invoke-Uv -Arguments @("pip", "install", "--python", $Python, "--requirement", $RequirementsPath)
 
