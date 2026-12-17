@@ -1,65 +1,58 @@
-# Compost — editor 3D local desde fotografías
+# Compost — aplicación local para crear y editar modelos 3D
 
-Compost es un prototipo de escritorio local para reconstruir y revisar modelos 3D desde fotografías. La prioridad es conservar la forma visible y los colores. La primera versión usa colores por vértice y deja el horneado de texturas detalladas como una mejora futura.
+Compost está pensado como una aplicación lista para usar. El flujo de la persona usuaria debe ser directo: abrir Compost, cargar una o varias fotos, generar el modelo y empezar a editarlo desde el visor 3D.
 
-El nombre comercial del proyecto sigue pendiente. compost es el nombre del repositorio.
+La instalación, el motor de reconstrucción, sus dependencias y los pesos del modelo deberán gestionarse desde la propia aplicación con progreso y mensajes comprensibles. La persona usuaria no tendrá que instalar Python, clonar motores, elegir rutas ni configurar variables del sistema.
 
-## Prototipo 0.1.0
+## Experiencia que debe entregar la versión lista
 
-La aplicación actual incluye:
+- Abrir una aplicación de escritorio en Windows con un instalador o paquete único.
+- Cargar una o varias fotos del mismo sujeto desde distintos ángulos.
+- Generar localmente una malla coloreada y mostrar el avance del proceso.
+- Editar el modelo dentro de Compost, ocultar o retirar piezas identificables y ajustar la pose cuando exista rig.
+- Reparar las zonas que queden visibles al retirar una pieza, indicando qué partes son estimadas por la reconstrucción.
+- Guardar el proyecto y exportar el modelo editado en GLB.
+- Mantener las fotos, los proyectos y los modelos en este equipo.
 
-- Servidor local para Windows, iniciado con start_windows.bat.
-- Selección de hasta cuatro fotos. Se guardan en este equipo dentro de data.
-- Integración opcional con TripoSR para generar un GLB coloreado desde la primera foto.
-- Visor WebGL para archivos GLB estáticos con geometría triangular y color por vértice.
-- Órbita con el mouse, zoom con la rueda, vista de malla y descarga del GLB.
-- Controles para ocultar primitivas que ya estén separadas dentro del GLB.
+## Estado del repositorio
 
-El motor TripoSR se instala aparte. Las fotos adicionales se conservan como referencias, pero esta integración aún no las fusiona en una reconstrucción multivista.
+La rama actual contiene un prototipo técnico 0.1.0, no una aplicación terminada para uso diario. El prototipo ofrece un servidor local, carga de hasta cuatro fotos, visor GLB y una integración experimental opcional con TripoSR.
 
-## Funciones pendientes
+La generación actual usa solo la primera foto. Las demás quedan como referencias y no se combinan en una reconstrucción multivista. La integración de TripoSR requiere instalación manual y configuración de rutas. El visor permite rotar, acercar, ver malla y ocultar primitivas que ya estén separadas dentro del GLB. No segmenta por sí mismo una chaqueta, el cuerpo o un objeto sostenido, no reconstruye lo oculto y no guarda todavía esas ediciones en el archivo exportado.
 
-- Reconstrucción multivista que combine los ángulos de entrada.
-- Segmentación automática de una malla en ropa, cuerpo, accesorios y objetos.
-- Reconstrucción de zonas ocultas después de retirar una pieza.
-- Rigging y cambio de pose.
-- Guardado de las modificaciones realizadas dentro del GLB.
-- Renderizado de mapas de textura y materiales PBR.
-- Compatibilidad completa con escenas GLB que usen animación o transformaciones complejas de nodos.
+Por eso, esta versión no satisface aún el flujo completo descrito arriba y no debe presentarse como una app lista para el usuario final.
 
-Una sola foto no muestra las caras ocultas. El motor las estima. La aplicación debe presentar esas zonas como inferidas y permitir revisarlas.
+## Criterios para declarar lista la aplicación
 
-## Iniciar
+- El paquete se instala y abre en Windows sin preparar Python ni configurar rutas a mano.
+- La primera ejecución prepara automáticamente el motor y sus archivos, con estado y errores legibles.
+- Una sola foto y varias fotos se procesan con límites y resultados explicados en la interfaz.
+- El flujo subir foto → generar → editar → guardar se completa dentro de Compost.
+- Las herramientas de edición operan sobre la malla, se pueden deshacer y se conservan al guardar GLB.
+- Se prueba en la Víbora V2 con UMA configurada en 4 GB, documentando duración, memoria y calidad. No se aumenta la UMA antes de medir.
+- Los datos permanecen locales. La descarga inicial de componentes debe informarse claramente y no subir imágenes del usuario.
 
-Se necesita Python 3.10 o superior para el servidor local. La interfaz no requiere Node ni librerías web externas.
+## Desarrollo y pruebas del prototipo actual
 
-En Windows, ejecuta start_windows.bat. Se abrirá http://127.0.0.1:8765. Para cerrar la aplicación, cierra la ventana del servidor.
+El servidor experimental usa la biblioteca estándar de Python. En Windows puede iniciarse con `start_windows.bat` si Python ya está instalado. La generación requiere la configuración manual descrita en [engine/README.md](engine/README.md). Esas instrucciones son solo para reproducir el prototipo durante el desarrollo, no el modo de uso final.
 
-Para iniciar manualmente:
-
-    python server.py
-
-Para comprobar el servidor y el lector de formularios:
+Pruebas del servidor:
 
     python -m unittest discover -s tests -v
 
-Para revisar la sintaxis de la interfaz:
+Comprobaciones de la interfaz:
 
     node --check web/app.js
     node tests/test_glb_parser.js
 
-## Activar la generación
+## Límites de reconstrucción
 
-Sigue las instrucciones de [engine/README.md](engine/README.md) para instalar TripoSR en un entorno virtual independiente. Configura COMPOST_TRIPOSR_HOME con la carpeta del motor y COMPOST_TRIPOSR_PYTHON con el ejecutable Python de ese entorno. La aplicación y el motor pueden usar instalaciones de Python distintas.
+Una sola fotografía no muestra la espalda ni las zonas tapadas. El motor debe estimarlas. Varias fotos solo mejoran el resultado cuando la reconstrucción las combina de forma coherente. La eliminación de una prenda u objeto necesita segmentación de partes y reconstrucción de la superficie expuesta. No debe prometerse como resuelta hasta que el flujo esté implementado y probado.
 
-La primera ejecución de TripoSR puede descargar sus pesos. Las generaciones posteriores se ejecutan localmente. El servidor de Compost escucha solo en 127.0.0.1.
+## Equipo objetivo inicial
 
-## Primer equipo de prueba
-
-El objetivo inicial es la Víbora V2 con gráficos integrados y 4 GB de UMA. TripoSR puede usar color por vértice sin hornear una textura y su código permite usar CPU cuando PyTorch no detecta CUDA/ROCm. La configuración habitual de GPU ronda los 6 GB de VRAM, por lo que el rendimiento acelerado en la Víbora no está garantizado.
-
-No se debe aumentar la UMA antes de probar. Esa reserva usa RAM del sistema y no agrega memoria física. Si la APU aparece como dispositivo compatible, se evaluará aceleración con el backend disponible. Python 3.15 es el entorno de desarrollo existente, y las dependencias compiladas del motor deben probarse de forma aislada.
+El primer equipo de prueba es la Víbora V2 con gráficos integrados y 4 GB de UMA. La ruta de ejecución y la calidad deben medirse en esa máquina antes de fijar requisitos. La reserva UMA comparte memoria del sistema y no agrega RAM física. Python 3.15 está instalado en el equipo, pero la aplicación final debe administrar una versión de ejecución compatible por sí sola.
 
 ## Privacidad
 
-Las fotos y los modelos se guardan localmente en data, carpeta excluida del control de versiones. Compost no envía imágenes a servicios en línea. Solo la instalación inicial del motor puede necesitar conexión para descargar dependencias y pesos.
+Las fotos y los modelos del prototipo se guardan en la carpeta local `data`, excluida del control de versiones. La aplicación final debe conservar ese comportamiento. El motor puede requerir una descarga inicial, pero las imágenes y los proyectos del usuario no deben enviarse a un servicio externo.
