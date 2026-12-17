@@ -118,7 +118,7 @@ try {
         $SmokeOutput = Join-Path $env:TEMP "compost-engine-smoke"
         Remove-Item $SmokeOutput -Recurse -Force -ErrorAction SilentlyContinue
         $SmokeImage = Join-Path $TriposrHome "examples\chair.png"
-        & $Python (Join-Path $TriposrHome "run.py") $SmokeImage --output-dir $SmokeOutput --device cpu --chunk-size 256 --mc-resolution 64 --model-save-format glb --no-remove-bg
+        & $Python (Join-Path $TriposrHome "run.py") $SmokeImage --output-dir $SmokeOutput --device cpu --chunk-size 256 --mc-resolution 64 --model-save-format glb
         if ($LASTEXITCODE -ne 0) {
             throw "La generación 3D de control en CPU falló."
         }
