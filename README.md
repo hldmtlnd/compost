@@ -6,15 +6,23 @@ Crear una aplicación de escritorio que convierta una o varias fotografías en u
 
 El nombre del producto sigue pendiente. El repositorio actual se llama `compost`.
 
+## Prioridades del resultado
+
+1. Fidelidad de la silueta, las proporciones y los detalles visibles en las fotografías.
+2. Conservación de colores parecidos a los originales.
+3. Texturas de alta resolución y materiales PBR, como mejoras opcionales.
+
+La primera versión debe favorecer colores por vértice y una malla utilizable. El horneado de texturas complejas no es un requisito inicial.
+
 ## Flujo principal
 
 1. Importar una o varias fotos del mismo objeto o personaje.
 2. Revisar y preparar las imágenes, con recorte y eliminación opcional del fondo.
-3. Generar una malla 3D con textura en el equipo del usuario.
+3. Generar una malla 3D coloreada en el equipo del usuario.
 4. Revisar el resultado en un visor 3D con rotación, zoom, iluminación y modos de visualización.
 5. Editar las partes reconocidas y exportar el modelo.
 
-La aplicación debe admitir una sola imagen para iniciar una reconstrucción y varias vistas para mejorar la forma de las zonas que no aparecen en la foto principal.
+Una imagen debe permitir una reconstrucción rápida, cuyas zonas no visibles serán estimadas. El modo de varias vistas debe combinar las fotos del mismo sujeto dentro de una sola reconstrucción. Procesar cada foto por separado y entregar modelos independientes no cuenta como reconstrucción multivista.
 
 ## Edición prevista
 
@@ -32,24 +40,30 @@ La separación de prendas, cuerpo, accesorios y objetos depende de que el sistem
 - Los pesos de los modelos se pueden descargar durante la instalación inicial. Una vez disponibles, la generación debe poder funcionar sin conexión.
 - La interfaz debe informar el uso estimado de memoria y ofrecer opciones de menor consumo cuando el equipo no pueda usar el modo de mayor calidad.
 - Las fotos originales deben conservarse separadas del modelo generado y poder eliminarse desde el proyecto.
+- La Víbora V2 con gráficos integrados y 4 GB de UMA será el primer objetivo de prueba. El programa debe permitir evaluar generación por CPU y aceleración compatible con la APU antes de exigir aumentar la UMA.
+- Python 3.15 es el entorno disponible para desarrollo. Las dependencias de cada motor se deben validar en un entorno aislado y no deben modificar la instalación global de Python.
+
+Aumentar la UMA reserva una parte mayor de la RAM del sistema para los gráficos. No crea memoria física adicional. El cambio se evaluará solo después de medir el consumo y confirmar la memoria total y el modelo exacto de la APU.
 
 ## Intercambio con otras herramientas
 
-El primer formato objetivo será GLB, que conserva malla, materiales y texturas en un solo archivo. Se evaluará la importación en Unity antes de declarar compatibilidad completa. La optimización de topología, rigging y formatos adicionales se incorporarán por etapas.
+El primer formato objetivo será GLB, que conserva malla, materiales y colores en un solo archivo. Se evaluará la importación en Unity antes de declarar compatibilidad completa. La optimización de topología, rigging y formatos adicionales se incorporarán por etapas.
 
 ## Plan de desarrollo
 
 ### Etapa 1 — Generación y visor
 
 - Importar una imagen.
-- Generar un modelo 3D local.
-- Mostrarlo en un visor interactivo.
+- Comparar motores locales según fidelidad geométrica, color y uso de memoria.
+- Mostrar el modelo en un visor interactivo.
 - Exportar el resultado como GLB.
+- Probar color por vértice y modo CPU en la Víbora V2.
 
 ### Etapa 2 — Varias vistas y control del resultado
 
 - Importar varias fotografías del mismo sujeto.
-- Comparar vistas y revisar zonas incompletas.
+- Evaluar un motor de reconstrucción multivista que las combine.
+- Comparar el resultado con la reconstrucción de una sola imagen.
 - Añadir controles de calidad, escala y densidad de malla.
 
 ### Etapa 3 — Edición por componentes
