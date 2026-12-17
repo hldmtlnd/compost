@@ -1,0 +1,22 @@
+name: Windows bootstrap validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "setup_and_start_windows.ps1"
+      - "engine/torchmcubes.py"
+      - ".github/workflows/bootstrap-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  bootstrap:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated runtime and model assets
+        shell: powershell
+        env:
+          COMPOST_SETUP_ONLY: "1"
+        run: .\setup_and_start_windows.ps1
