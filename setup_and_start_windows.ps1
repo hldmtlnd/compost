@@ -114,7 +114,19 @@ try {
     }
 
     if ($env:COMPOST_SETUP_ONLY -eq "1") {
-        Write-Host "Preparación automática validada. Se omite el inicio del servidor."
+        Write-Host "Probando una generación 3D local de control en CPU..."
+        $SmokeOutput = Join-Path $env:TEMP "compost-engine-smoke"
+        Remove-Item $SmokeOutput -Recurse -Force -ErrorAction SilentlyContinue
+        $SmokeImage = Join-Path $TriposrHome "examples\chair.png"
+        & $Python (Join-Path $TriposrHome "run.py") $SmokeImage --output-dir $SmokeOutput --device cpu --chunk-size 256 --mc-resolution 64 --model-save-format glb --no-remove-bg
+        if ($LASTEXITCODE -ne 0) {
+            throw "La generación 3D de control en CPU falló."
+        }
+        $SmokeMesh = Join-Path $SmokeOutput "0\mesh.glb"
+        if (-not (Test-Path $SmokeMesh) -or (Get-Item -LiteralPath $SmokeMesh).Length -lt 1024) {
+            throw "La prueba del motor no produjo un archivo GLB válido."
+        }
+        Write-Host "Generación de control completada. Se omite el inicio del servidor."
         exit 0
     }
 
