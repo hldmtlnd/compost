@@ -660,6 +660,9 @@ h1, h2, h3, p { margin-top: 0; }
   background: #291c1b;
   color: #f0b5ae;
   font-size: 10px;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
 }
 
 .viewer-error[hidden], .drag-overlay[hidden] { display: none; }

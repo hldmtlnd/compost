@@ -85,6 +85,9 @@ function setPhotos(files) {
 }
 
 function renderPhotos() {
+  Array.from(photoList.querySelectorAll("img")).forEach(function (image) {
+    URL.revokeObjectURL(image.src);
+  });
   photoList.replaceChildren();
   selectedPhotos.forEach(function (file, index) {
     const wrapper = document.createElement("div");
@@ -100,7 +103,6 @@ function renderPhotos() {
     remove.setAttribute("aria-label", "Quitar foto " + (index + 1));
     remove.textContent = "×";
     remove.addEventListener("click", function () {
-      URL.revokeObjectURL(image.src);
       selectedPhotos.splice(index, 1);
       renderPhotos();
     });
