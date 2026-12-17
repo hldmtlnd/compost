@@ -14,6 +14,7 @@ let currentModelBlob = null;
 let currentFilename = "compost-model.glb";
 let toastTimer = null;
 let wireframe = false;
+let flatColorMode = false;
 let yaw = 0.55;
 let pitch = -0.16;
 let cameraDistance = 3.1;
@@ -394,6 +395,7 @@ function initRenderer() {
       "uniform mat4 uModel;",
       "varying vec3 vNormal;",
       "varying vec4 vColor;",
+      "uniform float uFlatColor;",
       "void main(void) {",
       "  gl_Position = uMvp * vec4(aPosition, 1.0);",
       "  vNormal = normalize(mat3(uModel) * aNormal);",
@@ -408,7 +410,8 @@ function initRenderer() {
       "  vec3 lightDir = normalize(vec3(-0.38, 0.72, 0.58));",
       "  float diffuse = max(dot(normalize(vNormal), lightDir), 0.0);",
       "  float light = 0.38 + 0.62 * diffuse;",
-      "  gl_FragColor = vec4(vColor.rgb * light, vColor.a);",
+      "  float intensity = mix(light, 1.0, uFlatColor);",
+      "  gl_FragColor = vec4(vColor.rgb * intensity, vColor.a);",
       "}"
     ].join("\n");
     shaderProgram = gl.createProgram();
@@ -423,6 +426,7 @@ function initRenderer() {
     attributes.color = gl.getAttribLocation(shaderProgram, "aColor");
     uniforms.mvp = gl.getUniformLocation(shaderProgram, "uMvp");
     uniforms.model = gl.getUniformLocation(shaderProgram, "uModel");
+    uniforms.flatColor = gl.getUniformLocation(shaderProgram, "uFlatColor");
     uintIndexExtension = gl.getExtension("OES_element_index_uint");
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -549,6 +553,7 @@ function drawScene() {
   gl.useProgram(shaderProgram);
   gl.uniformMatrix4fv(uniforms.mvp, false, mvp);
   gl.uniformMatrix4fv(uniforms.model, false, modelMatrix);
+  gl.uniform1f(uniforms.flatColor, flatColorMode ? 1.0 : 0.0);
 
   currentModel.meshes.forEach(function (mesh) {
     if (!mesh.visible) return;
@@ -699,6 +704,13 @@ byId("downloadButton").addEventListener("click", function () {
 byId("wireframeButton").addEventListener("click", function () {
   wireframe = !wireframe;
   byId("wireframeButton").classList.toggle("active", wireframe);
+});
+byId("colorModeButton").addEventListener("click", function () {
+  flatColorMode = !flatColorMode;
+  const button = byId("colorModeButton");
+  button.classList.toggle("active", flatColorMode);
+  button.title = flatColorMode ? "Volver a iluminación de estudio" : "Ver color sin iluminación";
+  button.setAttribute("aria-label", button.title);
 });
 byId("resetViewButton").addEventListener("click", function () {
   yaw = 0.55;
