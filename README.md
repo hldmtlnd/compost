@@ -32,9 +32,21 @@ Por eso, esta versión no satisface aún el flujo completo descrito arriba y no 
 - Se prueba en la Víbora V2 con UMA configurada en 4 GB, documentando duración, memoria y calidad. No se aumenta la UMA antes de medir.
 - Los datos permanecen locales. La descarga inicial de componentes debe informarse claramente y no subir imágenes del usuario.
 
-## Desarrollo y pruebas del prototipo actual
+## Abrir la alpha en Windows
 
-En Windows, el prototipo se inicia haciendo doble clic en `start_windows.bat`. El primer arranque prepara automáticamente una instalación aislada de Python, dependencias y el motor TripoSR en `%LOCALAPPDATA%\Compost`, y descarga los pesos del modelo. No modifica el Python instalado en el equipo. El arranque usa CPU y requiere conexión a Internet para esa preparación inicial. Esta ruta todavía es experimental y falta probarla en la Víbora V2. La guía de [engine/README.md](engine/README.md) queda solo para desarrollo.
+Descarga el [paquete ZIP del repositorio](https://github.com/hldmtlnd/compost/archive/refs/heads/main.zip), extráelo y abre `start_windows.bat`. Ese es el único lanzador que necesitas. No tienes que instalar Python, preparar entornos ni localizar motores.
+
+La primera vez, el lanzador instala un Python aislado y prepara automáticamente el motor local. Descarga alrededor de 1,68 GB de pesos de TripoSR y 176 MB para quitar el fondo, además de sus dependencias. Requiere conexión a Internet y varios GB libres. No modifica el Python 3.15 del equipo. Las siguientes aperturas reutilizan lo descargado. Las fotos y los GLB se guardan localmente dentro de `data`.
+
+Después del primer inicio, Compost abre su interfaz local en el navegador. En esta alpha subes una foto y pulsas **Generar modelo 3D**. La inferencia se ejecuta por CPU y puede tardar. La integración actual usa solo la primera foto, aunque permite guardar otras como referencia.
+
+## Límites actuales de edición
+
+El visor permite abrir GLB, rotar y acercar la vista, mostrar la malla, ocultar primitivas ya separadas y descargar el archivo. El modelo generado por TripoSR es una sola malla, así que la alpha todavía no puede seleccionar y retirar automáticamente una chaqueta u objeto de la mano, reconstruir lo que estaba cubierto, cambiar una pose mediante rig ni guardar una edición semántica. Esas capacidades siguen siendo parte del producto por construir.
+
+La preparación automática y una generación de control se validaron en un runner Windows de GitHub Actions. La Víbora V2 aún no se ha probado, así que el tiempo de generación y el consumo de memoria en ese equipo siguen pendientes. La guía de [engine/README.md](engine/README.md) queda solo para desarrollo.
+
+## Pruebas de desarrollo
 
 Pruebas del servidor:
 
